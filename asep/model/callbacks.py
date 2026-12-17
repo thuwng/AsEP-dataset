@@ -211,7 +211,8 @@ class ModelCheckpoint:
         Returns:
             _type_: _description_
         """
-        indices = torch.argsort(torch.stack(self.best_k_metric_value))  # indices in ascending order
+        _vals = torch.as_tensor([float(v) for v in self.best_k_metric_value])
+        indices = torch.argsort(_vals)  # indices in ascending order
         return indices if self.minimize else torch.flip(indices, dims=(0,))  # indices in descending order if not minimize
 
     def save_best_k(
@@ -230,6 +231,8 @@ class ModelCheckpoint:
         for i, j in enumerate(indices):
             # retrieve epoch and ckpt_path
             epoch, interim_ckpt_path = self.best_k_epoch[j], self.best_k_fp[j]
+            if interim_ckpt_path is None:
+                continue
             """ option: create soft link to files in the interim directory
             # create a soft link in self.best_k_dir to that in the self.interim_dir
             # test if the soft link already exists
@@ -249,8 +252,10 @@ class ModelCheckpoint:
             if dst.exists():
                 os.remove(dst)
                 logging.warn(f"soft link {dst} already exists. It is removed.")
-            os.symlink(src=os.path.relpath(list(self.best_k_dir.glob(f"rank_{i}*.pt"))[0], self.save_dir),
-                       dst=dst)
+            _c = list(self.best_k_dir.glob(f"rank_{i}*.pt"))
+            if not _c:
+                continue
+            os.symlink(src=os.path.relpath(_c[0], self.save_dir), dst=dst)
 
         # remove the interim directory if keep_interim is False
         if not keep_interim:

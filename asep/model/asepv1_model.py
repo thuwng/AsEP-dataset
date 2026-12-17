@@ -23,7 +23,7 @@ import torch.nn.functional as F
 # pyg tools
 import torch_geometric as tg
 import torch_geometric.transforms as T
-import torch_scatter as ts
+# import torch_scatter as ts  # bỏ: không được dùng ở đâu trong repo
 from omegaconf import DictConfig, OmegaConf
 from torch import Tensor
 from torch_geometric.data import Batch as PygBatch

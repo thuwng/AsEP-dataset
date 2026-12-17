@@ -98,7 +98,7 @@ class ABConfig(BaseConfig):
             raise ValueError(f"embedding_model for AB must be among {l}")
         return v
 
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def adjust_embedding_model_by_src(cls, values):
         """ if src.script_path or src.method_name is provided, set embedding_model to custom """
         src = values.get("custom_embedding_method_src")
@@ -108,7 +108,7 @@ class ABConfig(BaseConfig):
         return values
 
     # examine if embedding_model is custom, then custom_embedding_method_src must be provided
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def check_custom_embedding_method_src(cls, values):
         embedding_model = values.get("embedding_model")
         custom_embedding_method = values.get("custom_embedding_method")
@@ -138,7 +138,7 @@ class AGConfig(BaseConfig):
             raise ValueError(f"embedding_model for AG must be among {l}")
         return v
 
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def adjust_embedding_model_by_src(cls, values):
         """ if src.script_path or src.method_name is provided, set embedding_model to custom """
         src = values.get("custom_embedding_method_src")
@@ -148,7 +148,7 @@ class AGConfig(BaseConfig):
         return values
 
     # examine if embedding_model is custom, then custom_embedding_method_src must be provided
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def check_custom_embedding_method_src(cls, values):
         embedding_model = values.get("embedding_model")
         custom_embedding_method = values.get("custom_embedding_method")
@@ -181,7 +181,7 @@ class EmbeddingConfig(BaseModel):
             raise ValueError(f"node_feat_type must be among {l}")
         return v
 
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def adjust_embedding_model(cls, values):
         node_feat_type = values.get("node_feat_type")
         if node_feat_type and node_feat_type == "one_hot":
