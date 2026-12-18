@@ -296,6 +296,11 @@ def feed_forward_step(
             ]
         elif loss_name == "edge_index_bg_sum_loss":
             loss_v = [loss_fn(x, **loss_kwargs) for x in edge_index_bg_pred]
+        elif loss_name == "edge_index_bg_count_loss":
+            loss_v = [
+                loss_fn(x, y, **loss_kwargs)
+                for x, y in zip(edge_index_bg_pred, edge_index_bg_true)
+            ]
         # loss_items |= {loss_name: {"v": loss_v, "w": loss_w,}}
         batch_loss = (
             torch.stack(loss_v) * loss_w

@@ -55,6 +55,19 @@ def edge_index_bg_sum_loss(
     return torch.abs(torch.sum(edge_index_bg_pred) - thr)
 
 
+def edge_index_bg_count_loss(
+    edge_index_bg_pred: Tensor,
+    edge_index_bg_true: Tensor,
+) -> Tensor:
+    """Count regularizer ở mức phức hợp.
+
+    Khác edge_index_bg_sum_loss (so với hằng số 40 cho MỌI kháng nguyên), hàm này
+    so số cạnh dự đoán với số cạnh THẬT của chính phức hợp đang xét, rồi chuẩn hóa
+    theo kích thước ma trận để kháng nguyên lớn không lấn át kháng nguyên nhỏ.
+    """
+    return torch.abs(edge_index_bg_pred.sum() - edge_index_bg_true.sum()) / edge_index_bg_true.numel()
+
+
 def edge_index_bg_rec_loss(
     edge_index_bg_pred: Tensor,
     edge_index_bg_true: Tensor,

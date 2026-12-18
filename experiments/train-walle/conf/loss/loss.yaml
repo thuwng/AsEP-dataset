@@ -9,3 +9,8 @@ edge_index_bg_sum_loss:
   name: "edge_index_bg_sum_loss"
   w: 0.0003942821556421417
   kwargs: {thr: 40}
+
+edge_index_bg_count_loss:
+  name: "edge_index_bg_count_loss"
+  w: 0.0
+  kwargs: {}
