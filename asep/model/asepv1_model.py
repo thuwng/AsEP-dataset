@@ -31,8 +31,38 @@ from torch_geometric.data import Data as PygData
 from torch_geometric.data import Dataset as PygDataset
 from torch_geometric.datasets import TUDataset
 from torch_geometric.loader import DataLoader as PygDataLoader
-from torch_geometric.nn import GATConv, GCNConv
+from torch_geometric.nn import GATConv, GCNConv, SAGEConv
 from torch_geometric.utils import to_dense_adj, to_dense_batch, to_undirected
+
+# ---------------------------------------------------------------- #
+# CẢI TIẾN: chọn loại tầng GNN qua biến môi trường WALLE_CONV
+#   gcn  (mặc định) : như bài gốc
+#   sage            : GraphSAGE
+#   dual            : GCN và SAGE song song rồi nối lại
+# ---------------------------------------------------------------- #
+class DualConv(nn.Module):
+    """Chạy GCNConv và SAGEConv song song, nối hai kết quả theo chiều đặc trưng."""
+
+    def __init__(self, in_channels: int, out_channels: int, **kwargs):
+        super().__init__()
+        assert out_channels % 2 == 0, "dual cần out_channels chẵn"
+        h = out_channels // 2
+        self.gcn = GCNConv(in_channels, h, **kwargs)
+        self.sage = SAGEConv(in_channels, h, **kwargs)
+
+    def forward(self, x, edge_index):
+        return torch.cat([self.gcn(x, edge_index), self.sage(x, edge_index)], dim=-1)
+
+
+def _build_conv(in_channels: int, out_channels: int, **kwargs) -> nn.Module:
+    name = os.environ.get("WALLE_CONV", "gcn").lower()
+    if name == "gcn":
+        return GCNConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
+    if name == "sage":
+        return SAGEConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
+    if name == "dual":
+        return DualConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
+    raise ValueError(f"WALLE_CONV khong hop le: {name} (chon gcn | sage | dual)")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -158,7 +188,7 @@ class PyGAbAgIntGAE(nn.Module):
             # print(mapping)
 
             return (
-                GCNConv(
+                _build_conv(
                     in_channels=in_channels,
                     out_channels=out_channels,
                     **gcn_kwargs,
