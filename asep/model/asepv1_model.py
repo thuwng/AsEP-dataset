@@ -66,8 +66,14 @@ def _drop_normalize(kwargs: Dict[str, Any]) -> Dict[str, Any]:
     return {k: v for k, v in kwargs.items() if k != "normalize"}
 
 
+_CONV_ANNOUNCED: Set[str] = set()
+
+
 def _build_conv(in_channels: int, out_channels: int, **kwargs) -> nn.Module:
     name = os.environ.get("WALLE_CONV", "gcn").lower()
+    if name not in _CONV_ANNOUNCED:
+        _CONV_ANNOUNCED.add(name)
+        print(f"[WALLE_CONV] dang dung tang GNN: {name}", flush=True)
     if name == "gcn":
         return GCNConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
     if name == "sage":
