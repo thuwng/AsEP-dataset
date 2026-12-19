@@ -54,13 +54,25 @@ class DualConv(nn.Module):
         return torch.cat([self.gcn(x, edge_index), self.sage(x, edge_index)], dim=-1)
 
 
+def _drop_normalize(kwargs: Dict[str, Any]) -> Dict[str, Any]:
+    """Bo 'normalize' truoc khi truyen cho SAGEConv.
+
+    Repo dat gcn_kwargs = {"normalize": True}. Voi GCNConv do la chuan hoa ma
+    tran ke (dung, bat buoc). Voi SAGEConv cung ten do lai la L2-chuan hoa
+    vector dau ra ve do dai 1, lam tich trong cua decoder bi ep vao [-0.5, 1],
+    sigmoid khoa trong [0.375, 0.731] -> moi canh ~0.5, tong theo cot giong
+    nhau o moi node -> MCC = 0. Nen SAGE dung mac dinh normalize=False.
+    """
+    return {k: v for k, v in kwargs.items() if k != "normalize"}
+
+
 def _build_conv(in_channels: int, out_channels: int, **kwargs) -> nn.Module:
     name = os.environ.get("WALLE_CONV", "gcn").lower()
     if name == "gcn":
         return GCNConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
     if name == "sage":
-        return SAGEConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
-    if name == "dual":
+        return SAGEConv(in_channels=in_channels, out_channels=out_channels,
+                        **_drop_normalize(kwargs))
         return DualConv(in_channels=in_channels, out_channels=out_channels, **kwargs)
     raise ValueError(f"WALLE_CONV khong hop le: {name} (chon gcn | sage | dual)")
 
